@@ -289,4 +289,4 @@ pnpm build
 
 ## License
 
-This project is currently private. Add a license before distributing, publishing, or accepting external contributions.
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
