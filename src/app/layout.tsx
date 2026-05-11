@@ -5,7 +5,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 
 const siteUrl = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://markdownt.app",
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://markdownt.vercel.app",
 );
 const siteName = "Markdownt";
 const siteDescription =
