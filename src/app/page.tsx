@@ -1,5 +1,11 @@
 "use client";
-import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import React, {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useMemo,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
@@ -32,8 +38,12 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
-
-// — install if missing: npm i remark-breaks rehype-raw rehype-slug remark-math rehype-katex katex
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const STORAGE_KEY = "md-editor-draft";
 
@@ -46,10 +56,7 @@ function normalizeLooseHeadings(source: string) {
       if (/^\s{0,3}(```|~~~)/.test(line)) inFence = !inFence;
       if (inFence) return line;
 
-      return line.replace(
-        /^(\s{0,3})(#{1,6})(?=\S)(?!#)(.*)$/,
-        "$1$2 $3",
-      );
+      return line.replace(/^(\s{0,3})(#{1,6})(?=\S)(?!#)(.*)$/, "$1$2 $3");
     })
     .join("\n");
 }
@@ -123,15 +130,22 @@ function ToolbarButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      onClick={onClick}
-      className="inline-flex size-7 items-center justify-center rounded-md border border-border/70 bg-background text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-    >
-      <HugeiconsIcon icon={icon} size={15} strokeWidth={1.8} />
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          title={label}
+          aria-label={label}
+          onClick={onClick}
+          className="inline-flex size-7 items-center justify-center rounded-md border border-border/70 bg-background text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <HugeiconsIcon icon={icon} size={15} strokeWidth={1.8} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{label}</p>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
