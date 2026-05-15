@@ -13,6 +13,7 @@ You can also use ~~strikethrough~~ and tables:
 |---------|-----------|
 | Tables  | ✅        |
 | Tasks   | ✅        |
+| Mermaid | ✅        |
 
 > Good documents let structure do the heavy lifting.
 
@@ -21,6 +22,17 @@ Inline math works: $E = mc^2$
 $$
 \\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}
 $$
+
+## Diagrams with Mermaid
+
+\`\`\`mermaid
+flowchart TD
+    A[📝 Write Markdown] --> B{Need a diagram?}
+    B -->|Yes| C[Add a mermaid fence]
+    B -->|No| D[Keep writing]
+    C --> E[✅ Renders live in preview]
+    D --> E
+\`\`\`
 
 ![Markdown mark](https://upload.wikimedia.org/wikipedia/commons/4/48/Markdown-mark.svg)
 

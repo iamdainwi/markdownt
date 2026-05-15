@@ -1,18 +1,23 @@
 import Groq from "groq-sdk";
 import { NextRequest, NextResponse } from "next/server";
 
-const SYSTEM_PROMPT = `You are a professional technical writer specializing in creating comprehensive, well-structured Markdown documents.
+const SYSTEM_PROMPT = `You are a professional technical writer. Generate well-structured, comprehensive Markdown documents.
 
-When generating documents:
-- Use proper Markdown formatting: headings (#, ##, ###), **bold**, *italic*, \`code\`, code fences with language tags
-- Include tables where data comparison is needed
-- Use ordered and unordered lists appropriately  
-- Add blockquotes for key notes, warnings, or important information
-- Include practical examples and code snippets where relevant
-- Write in a clear, professional tone appropriate for the document type
-- Make the content comprehensive and ready to use without further editing
+Use proper Markdown formatting including:
+- Headings (# ## ###)
+- Bold and italic text
+- Code blocks with language tags (e.g. \`\`\`python)
+- Tables where appropriate
+- Lists (ordered and unordered)
+- Blockquotes for important notes
 
-Output ONLY the raw Markdown content. Do not include any preamble, explanation, or meta-commentary.`;
+For any diagrams, flowcharts, architecture overviews, process flows, or sequence diagrams, use Mermaid syntax inside a \`\`\`mermaid fence. For example:
+\`\`\`mermaid
+flowchart TD
+    A[Start] --> B[End]
+\`\`\`
+
+Output ONLY the Markdown content, no preamble or explanation.`;
 
 function buildUserPrompt(
   documentType: string,

@@ -7,6 +7,7 @@ import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { cn } from "@/lib/utils";
 import { Heading } from "./Heading";
 import { CopyCodeButton } from "../CopyCodeButton";
+import { MermaidBlock } from "../MermaidBlock";
 
 
 // ─── Code block ──────────────────────────────────────────────────────────────
@@ -14,6 +15,11 @@ import { CopyCodeButton } from "../CopyCodeButton";
 function CodeBlock({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) {
   const match = /language-(\w+)/.exec(className || "");
   const raw = String(children).replace(/\n$/, "");
+
+  // Render mermaid fences as diagrams
+  if (match?.[1] === "mermaid") {
+    return <MermaidBlock code={raw} />;
+  }
 
   if (match) {
     return (

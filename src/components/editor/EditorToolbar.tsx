@@ -16,6 +16,7 @@ import {
   TextClearIcon,
   TextItalicIcon,
   FileDownloadIcon,
+  ChartBubble01Icon,
 } from "@hugeicons/core-free-icons";
 import { ToolbarButton } from "./ToolbarButton";
 import { ThemeToggle } from "./ThemeToggle";
@@ -44,6 +45,7 @@ export function EditorToolbar({ actions, previewRef }: EditorToolbarProps) {
     formatNumberedList,
     formatTask,
     formatMath,
+    formatMermaid,
     handleCopyMd,
     handleDownload,
     copiedMd,
@@ -81,6 +83,11 @@ export function EditorToolbar({ actions, previewRef }: EditorToolbarProps) {
         />
         <ToolbarButton icon={CheckListIcon} label="Task" onClick={formatTask} />
         <ToolbarButton icon={MathIcon} label="Math" onClick={formatMath} />
+        <ToolbarButton
+          icon={ChartBubble01Icon}
+          label="Mermaid diagram"
+          onClick={formatMermaid}
+        />
       </div>
 
       {/* Right-side actions */}

@@ -7,6 +7,13 @@ interface UseEditorActionsOptions {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
+const MERMAID_TEMPLATE = `flowchart TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Action 1]
+    B -->|No| D[Action 2]
+    C --> E[End]
+    D --> E`;
+
 export function useEditorActions({ textareaRef }: UseEditorActionsOptions) {
   const markdown = useEditorStore((s) => s.markdown);
   const setMarkdown = useEditorStore((s) => s.setMarkdown);
@@ -152,6 +159,18 @@ export function useEditorActions({ textareaRef }: UseEditorActionsOptions) {
     });
   }, [replaceSelection]);
 
+  const formatMermaid = useCallback(() => {
+    replaceSelection((selected) => {
+      const body = selected.trim() || MERMAID_TEMPLATE;
+      const text = `\`\`\`mermaid\n${body}\n\`\`\``;
+      return {
+        text,
+        selectionStart: 10,
+        selectionEnd: 10 + body.length,
+      };
+    });
+  }, [replaceSelection]);
+
   // ─── Clipboard & file actions ────────────────────────────────────────────
 
   const handleCopyMd = useCallback(async () => {
@@ -200,6 +219,7 @@ export function useEditorActions({ textareaRef }: UseEditorActionsOptions) {
     formatNumberedList,
     formatTask,
     formatMath,
+    formatMermaid,
     handleCopyMd,
     handleDownload,
     handleKeyDown,
