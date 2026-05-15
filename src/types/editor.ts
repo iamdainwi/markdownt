@@ -20,4 +20,5 @@ export interface GenerateDocumentParams {
   documentType: DocumentType;
   topic: string;
   outline?: string;
+  templateText?: string;
 }

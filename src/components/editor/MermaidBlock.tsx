@@ -7,11 +7,9 @@ interface MermaidBlockProps {
   code: string;
 }
 
-// Module-level counter — stable, outside React's lifecycle, not a ref
 let diagramCounter = 0;
 
 export function MermaidBlock({ code }: MermaidBlockProps) {
-  // Each mounted instance gets a unique, stable numeric ID
   const idRef = useRef<string | null>(null);
   if (idRef.current === null) {
     idRef.current = `mermaid-diagram-${++diagramCounter}`;
@@ -21,11 +19,9 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Use resolvedTheme so we always get "light" or "dark", never "system"
   const mermaidTheme = resolvedTheme === "dark" ? "dark" : "default";
 
   useEffect(() => {
-    // Capture a stable copy of the ID for this effect closure
     const id = idRef.current!;
     let cancelled = false;
 
@@ -38,12 +34,31 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
           theme: mermaidTheme as "dark" | "default",
           securityLevel: "loose",
           fontFamily: "inherit",
+          sequence: { showSequenceNumbers: false },
+          flowchart: {
+            htmlLabels: true,
+            useMaxWidth: true,
+          },
         });
+
+        // Mermaid caches renders by ID — bust the cache on re-render
+        // by removing any existing element with this ID from the DOM
+        document.getElementById(id)?.remove();
 
         const { svg: rendered } = await mermaid.render(id, code.trim());
 
         if (!cancelled) {
-          setSvg(rendered);
+          // Strip fixed width/height so CSS controls sizing
+          const scaled = rendered
+            .replace(/(<svg[^>]*)\swidth="[^"]*"/, "$1")
+            .replace(/(<svg[^>]*)\sheight="[^"]*"/, "$1")
+            // Ensure viewBox is present for proper scaling
+            .replace(
+              /<svg(?![^>]*viewBox)/,
+              '<svg style="max-width:100%;height:auto;"',
+            );
+
+          setSvg(scaled);
           setError(null);
         }
       } catch (err) {
@@ -84,8 +99,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
 
   return (
     <div
-      className="my-4 flex justify-center overflow-x-auto rounded-md border border-border bg-card px-4 py-4"
-      // mermaid returns a sanitised SVG string — safe to inject
+      className="my-4 overflow-x-auto rounded-md border border-border bg-card px-4 py-4"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

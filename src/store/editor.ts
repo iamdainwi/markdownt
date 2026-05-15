@@ -40,14 +40,14 @@ export const useEditorStore = create<EditorStore>()(
       setAiState: (aiState) => set({ aiState }),
       setAiError: (aiError) => set({ aiError }),
 
-      generateDocument: async ({ documentType, topic, outline }) => {
+      generateDocument: async ({ documentType, topic, outline, templateText }) => {
         set({ aiState: "generating", aiError: null, markdown: "" });
 
         try {
           const res = await fetch("/api/generate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ documentType, topic, outline }),
+            body: JSON.stringify({ documentType, topic, outline, templateText }),
           });
 
           if (!res.ok || !res.body) {

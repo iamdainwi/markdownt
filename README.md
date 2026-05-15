@@ -1,77 +1,146 @@
 # Markdownt
 
-A fast, local-first Markdown editor with a live preview, GitHub-flavored Markdown, syntax highlighting, heading anchors, task lists, image rendering, blockquotes, and KaTeX math support.
+A fast, local-first Markdown editor with a live split-pane preview, AI document generation, Mermaid diagram support, PDF export, and a light/dark theme toggle.
 
-Markdownt is built for people who write technical documentation, engineering notes, READMEs, specs, tutorials, and long-form Markdown every day. The interface is intentionally compact: write on the left, preview on the right, use the toolbar when Markdown syntax is not top of mind, and keep moving.
+Markdownt is built for people who write technical documentation, lab manuals, project reports, READMEs, and long-form Markdown every day. Write on the left, preview on the right. Use the toolbar when Markdown syntax is not top of mind. Let the AI draft the structure and content when you need to move fast.
 
-## Product Overview
+---
 
-Markdownt focuses on the core writing loop:
+## Features
 
-- Draft Markdown quickly in a focused editor.
-- Preview rendered output in real time.
-- Use formatting controls for common Markdown actions.
-- Persist drafts locally in the browser.
-- Export or copy Markdown when ready.
+### Editor
+- Split-pane layout with a resizable divider
+- Real-time preview with scroll sync
+- Auto-save to `localStorage` — drafts survive page refreshes
+- Tab key inserts two spaces (no focus-jump)
+- Heading anchors with hover `#` links on `h1` – `h6`
 
-The application does not require a backend, account system, database, or external content service. Drafts are stored in `localStorage` on the user's device.
+### Toolbar
+| Button | Action |
+|---|---|
+| H2 | Insert a heading prefix |
+| **B** | Wrap selection in bold |
+| *I* | Wrap selection in italic |
+| Link | Insert `[text](url)` |
+| Image | Insert `![alt](url)` |
+| Blockquote | Prefix lines with `> ` |
+| Code | Inline or fenced code |
+| Bullet list | Prefix lines with `- ` |
+| Numbered list | Prefix lines with `1. ` |
+| Task | Prefix lines with `- [ ] ` |
+| Math | Inline `$…$` or block `$$…$$` |
+| Diagram | Insert a Mermaid flowchart template |
+| ✦ AI | Open the AI document generator |
+| Copy MD | Copy raw Markdown to clipboard |
+| Download MD | Save as `.md` file |
+| Download PDF | Print-to-PDF via browser (matches preview exactly) |
+| Clear | Empty the editor |
+| ☀ / ☾ | Toggle light / dark mode |
 
-## Key Features
+### Markdown Rendering
+- GitHub-flavored Markdown (tables, strikethrough, task lists)
+- Soft line breaks (`remark-breaks`)
+- Inline and block math via KaTeX
+- Syntax-highlighted fenced code blocks (Prism, line numbers, inline copy button)
+- Mermaid diagrams rendered live from ` ```mermaid ` fences
+- Styled blockquotes, images, and tables
+- Loose heading normalization (`#Title` → `# Title`)
 
-| Area | Capability |
-| --- | --- |
-| Markdown rendering | GitHub-flavored Markdown, tables, strikethrough, task lists, soft line breaks |
-| Writing workflow | Split-pane editor and preview, scroll sync, auto-save, copy Markdown, download Markdown |
-| Formatting toolbar | Heading, bold, italic, link, image, blockquote, inline or fenced code, bullet list, numbered list, task item, math |
-| Code | Prism-based syntax highlighting, line numbers, copy button for fenced code blocks |
-| Technical docs | Inline and block math with KaTeX |
-| Navigation | Heading IDs and hover anchor links for `h1` through `h6` |
-| Media | Styled image rendering for Markdown images |
-| SEO | Metadata, canonical URL, Open Graph, Twitter card, robots, sitemap, and web manifest |
-| Privacy | Local-first draft persistence; no server-side document storage |
+### AI Document Generation
+Powered by [Groq](https://console.groq.com) (`llama-3.3-70b-versatile`). Click the ✦ button and fill in:
+
+- **Document type** — Lab Manual, Project Report, README, Technical Specification, Essay, Research Paper, Meeting Notes, or Custom
+- **Topic / title** — what the document is about
+- **Structure / outline** *(optional)* — list the sections you want
+
+The AI streams tokens directly into the editor. Mermaid diagrams are included automatically for any document type that benefits from flowcharts or architecture diagrams.
+
+### PDF Export
+Click **Download PDF** to open a browser print dialog. The output matches the live preview exactly — same fonts, colors, KaTeX math, and code highlighting.
+
+### Theming
+Light and dark mode with full CSS variable theming via shadcn. The toggle respects the user's system preference on first load.
+
+---
 
 ## Technology Stack
 
 | Layer | Technology |
-| --- | --- |
+|---|---|
 | Framework | Next.js 16 App Router |
-| UI runtime | React 19 |
+| UI Runtime | React 19 |
 | Language | TypeScript |
-| Styling | Tailwind CSS 4, shadcn-compatible primitives |
+| Styling | Tailwind CSS 4, shadcn/ui |
+| State | Zustand 5 (with `persist` middleware) |
+| Theme | `next-themes` |
 | Markdown | `react-markdown`, `remark-gfm`, `remark-breaks`, `rehype-raw`, `rehype-slug` |
-| Math | `remark-math`, `rehype-katex`, `katex` |
-| Code highlighting | `react-syntax-highlighter` |
+| Math | `remark-math`, `rehype-katex`, KaTeX |
+| Code highlighting | `react-syntax-highlighter` (Prism) |
+| Diagrams | Mermaid 11 (dynamic import, client-only) |
 | Layout | `react-resizable-panels` |
 | Icons | Hugeicons |
-| Quality | ESLint, TypeScript, Next production build |
+| AI | Groq SDK (`llama-3.3-70b-versatile`) |
+| Quality | ESLint, TypeScript strict, Next.js production build |
+
+---
 
 ## Repository Structure
 
-```txt
-.
-|-- public/
-|   `-- *.svg
-|-- src/
-|   |-- app/
-|   |   |-- globals.css
-|   |   |-- layout.tsx
-|   |   |-- manifest.ts
-|   |   |-- page.tsx
-|   |   |-- robots.ts
-|   |   `-- sitemap.ts
-|   |-- components/
-|   |   `-- ui/
-|   |       |-- button.tsx
-|   |       `-- resizable.tsx
-|   |-- lib/
-|   |   `-- utils.ts
-|   `-- types/
-|       `-- react-syntax-highlighter.d.ts
-|-- next.config.ts
-|-- package.json
-|-- pnpm-lock.yaml
-`-- tsconfig.json
 ```
+src/
+├── app/
+│   ├── api/generate/route.ts   Groq streaming API route
+│   ├── globals.css
+│   ├── layout.tsx              ThemeProvider + TooltipProvider + SEO metadata
+│   ├── page.tsx                Slim orchestrator (~55 lines)
+│   ├── manifest.ts
+│   ├── robots.ts
+│   └── sitemap.ts
+│
+├── components/
+│   ├── ThemeProvider.tsx       next-themes client wrapper
+│   ├── ui/                     shadcn primitives
+│   │   ├── button.tsx
+│   │   ├── badge.tsx
+│   │   ├── dialog.tsx
+│   │   ├── input.tsx
+│   │   ├── label.tsx
+│   │   ├── resizable.tsx
+│   │   ├── select.tsx
+│   │   ├── textarea.tsx
+│   │   └── tooltip.tsx
+│   └── editor/
+│       ├── AiGenerateDialog.tsx
+│       ├── CopyCodeButton.tsx
+│       ├── EditorPane.tsx
+│       ├── EditorToolbar.tsx
+│       ├── MermaidBlock.tsx
+│       ├── PreviewPane.tsx
+│       ├── StatusBar.tsx
+│       ├── ThemeToggle.tsx
+│       ├── ToolbarButton.tsx
+│       └── markdown/
+│           ├── Heading.tsx
+│           └── mdComponents.tsx
+│
+├── hooks/
+│   ├── useEditorActions.ts     All 12 format callbacks + clipboard/download
+│   └── useScrollSync.ts        Editor ↔ preview scroll sync
+│
+├── lib/
+│   ├── markdown.ts             STORAGE_KEY, DEFAULT_MD, normalizeLooseHeadings
+│   ├── pdf.ts                  printPreview() — browser print-to-PDF
+│   └── utils.ts
+│
+├── store/
+│   └── editor.ts               Zustand store (markdown, AI state, persistence)
+│
+└── types/
+    ├── editor.ts               EditorStats, AiState, DocumentType, etc.
+    └── react-syntax-highlighter.d.ts
+```
+
+---
 
 ## Getting Started
 
@@ -80,13 +149,25 @@ The application does not require a backend, account system, database, or externa
 - Node.js 20 or newer
 - pnpm 10 or newer
 
-This project uses `pnpm` and includes a committed lockfile. Prefer `pnpm` for reproducible installs.
-
-### Install Dependencies
+### Install
 
 ```bash
 pnpm install
 ```
+
+### Environment Variables
+
+Copy the example below into `.env.local`:
+
+```bash
+# Required for AI document generation — get a free key at https://console.groq.com
+GROQ_API_KEY=your_groq_api_key_here
+
+# Required for production SEO (canonical URLs, sitemap, Open Graph)
+NEXT_PUBLIC_SITE_URL=https://markdownt.vercel.app
+```
+
+> **Note:** `GROQ_API_KEY` is only read server-side and is never exposed to the browser. The rest of the app works without it — the AI generate button will return a `503` if the key is missing.
 
 ### Run Locally
 
@@ -94,58 +175,33 @@ pnpm install
 pnpm dev
 ```
 
-Open the local URL printed by Next.js, usually:
+Open [http://localhost:3000](http://localhost:3000).
 
-```txt
-http://localhost:3000
-```
-
-If port `3000` is already in use, Next.js may select another available port.
+---
 
 ## Available Scripts
 
 | Command | Purpose |
-| --- | --- |
+|---|---|
 | `pnpm dev` | Start the local development server |
-| `pnpm build` | Create a production build and run TypeScript checks |
-| `pnpm start` | Start the production server after a build |
+| `pnpm build` | Production build + TypeScript check |
+| `pnpm start` | Start the production server |
 | `pnpm lint` | Run ESLint |
 
-## Environment Variables
+---
 
-Markdownt works without environment variables in local development.
-
-For production deployments, set:
-
-```bash
-NEXT_PUBLIC_SITE_URL=https://markdownt.vercel.app
-```
-
-This value is used for:
-
-- Canonical metadata
-- Sitemap URLs
-- `robots.txt` sitemap reference
-- Open Graph metadata base
-
-If the variable is not set, the application falls back to:
-
-```txt
-https://markdownt.vercel.app
-```
-
-## Markdown Support
-
-Markdownt supports the Markdown features most technical writers expect:
+## Markdown Cheatsheet
 
 ````md
-# Heading
-## Section
+# Heading 1
+## Heading 2
 
-- [x] Completed task
-- [ ] Open task
+**bold** and *italic*
 
-> Blockquote for callouts or references.
+- [x] Done
+- [ ] To do
+
+> Blockquote
 
 Inline math: $E = mc^2$
 
@@ -153,140 +209,111 @@ $$
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $$
 
-| Feature | Status |
-| --- | --- |
-| Tables | Supported |
-| Math | Supported |
+| Column A | Column B |
+|---|---|
+| Cell 1   | Cell 2   |
 
-```ts
-export function hello(name: string) {
-  return `Hello, ${name}`;
-}
+```python
+def hello(name: str) -> str:
+    return f"Hello, {name}"
+```
+
+```mermaid
+flowchart TD
+    A[Write] --> B{Review}
+    B -->|Good| C[Publish]
+    B -->|Revise| A
 ```
 ````
 
-For convenience, Markdownt also normalizes loose heading input in the preview. For example, `#Title` and `##Title` render as headings without changing the raw text in the editor.
+---
 
-## SEO and Web Metadata
+## SEO
 
-SEO is configured through the Next.js App Router metadata APIs.
+Implemented via the Next.js App Router metadata API:
 
-Implemented assets and routes:
+| Asset | Route |
+|---|---|
+| Metadata + Open Graph + Twitter | `src/app/layout.tsx` |
+| Web manifest | `/manifest.webmanifest` |
+| robots.txt | `/robots.txt` |
+| sitemap.xml | `/sitemap.xml` |
 
-- `src/app/layout.tsx`: site title, description, keywords, canonical URL, Open Graph, Twitter card, robots policy, app metadata, theme color
-- `src/app/manifest.ts`: generated web manifest at `/manifest.webmanifest`
-- `src/app/robots.ts`: generated `robots.txt`
-- `src/app/sitemap.ts`: generated `sitemap.xml`
-- `src/app/favicon.ico`: app favicon
+Set `NEXT_PUBLIC_SITE_URL` in production for correct canonical URLs and sitemap references.
 
-The production build generates:
+---
 
-```txt
-/
-/_not-found
-/manifest.webmanifest
-/robots.txt
-/sitemap.xml
-```
+## Privacy
 
-## Privacy Model
+Markdownt is local-first:
 
-Markdownt is local-first by default.
+- Draft content lives in browser `localStorage` only.
+- No document content is sent to any server (AI prompts are the only network calls, and only when you explicitly click **Generate**).
+- No account, authentication, or database is required.
 
-- Draft content is saved in browser `localStorage`.
-- No document content is sent to an application server.
-- No authentication or account data is required.
-- No database is required for the current application.
+> Clearing browser storage will remove saved drafts.
 
-Important note: because drafts live in `localStorage`, clearing browser data may remove saved drafts.
+---
 
-## Accessibility and UX Notes
+## Accessibility
 
-The interface is designed around predictable, keyboard-friendly workflows:
+- All toolbar buttons have `aria-label` and visible tooltips.
+- Editor preserves focus after every toolbar action.
+- Tab key inserts two spaces without jumping focus.
+- Resizable panels adapt to any screen width.
+- Heading anchors support in-document navigation and deep linking.
 
-- The editor preserves focus after toolbar actions.
-- Toolbar controls include accessible labels and browser tooltips.
-- The Tab key inserts two spaces in the editor.
-- Preview and editor scrolling stay synchronized.
-- Heading anchors improve in-document navigation and linkability.
-- Resizable panels let users tune the writing and preview balance.
-
-## Development Notes
-
-This repository uses a newer Next.js version. Before changing routing, metadata, layout, or App Router behavior, review the local docs in:
-
-```txt
-node_modules/next/dist/docs/
-```
-
-The app is primarily implemented in `src/app/page.tsx` because the current product surface is a single-page editor. Shared primitives live under `src/components/ui`.
+---
 
 ## Quality Gates
 
-Run these before opening a pull request or deploying:
+Run before every PR or deployment:
 
 ```bash
-pnpm lint
-pnpm build
+pnpm lint    # zero errors
+pnpm build   # zero TypeScript errors, clean production bundle
 ```
 
-Expected result:
-
-- ESLint exits cleanly.
-- TypeScript checks complete.
-- Next.js production build succeeds.
-- Static SEO routes are generated.
+---
 
 ## Deployment
 
-The app can be deployed to any platform that supports Next.js.
+Deploy to any platform that supports Next.js (Vercel, Railway, Fly.io, etc.).
 
-Recommended production checklist:
+Production checklist:
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the final public domain.
-2. Run `pnpm build`.
-3. Confirm `/robots.txt`, `/sitemap.xml`, and `/manifest.webmanifest` resolve correctly.
-4. Confirm Open Graph metadata using the deployment URL.
-5. Confirm draft persistence in a real browser session.
+1. Set `NEXT_PUBLIC_SITE_URL` to your public domain.
+2. Set `GROQ_API_KEY` if AI generation is needed.
+3. Run `pnpm build` and confirm it passes.
+4. Verify `/robots.txt`, `/sitemap.xml`, and `/manifest.webmanifest` resolve.
+5. Test AI generation and PDF export in the deployed environment.
+
+---
 
 ## Roadmap
 
-Near-term improvements:
+- [ ] Keyboard shortcuts for all toolbar actions
+- [ ] Command palette (`⌘K`)
+- [ ] Multiple open documents / tabs
+- [ ] Search within document
+- [ ] Document history / version snapshots
+- [ ] Custom syntax highlight themes
+- [ ] Cloud sync (optional layer, privacy-preserving)
 
-- Import and export multiple files.
-- Keyboard shortcuts for toolbar actions.
-- Split view mode preferences.
-- Dark mode toggle.
-- Print and PDF-friendly preview styles.
-- Search within document.
-- Optional persisted workspace history.
-
-Later improvements:
-
-- Multi-document library.
-- Cloud sync as an optional layer.
-- Collaborative editing.
-- Custom Markdown themes.
-- Mermaid diagram support.
-- Command palette.
+---
 
 ## Contributing
 
-Contributions should preserve the product's core values:
+Contributions should preserve the core values:
 
-- Keep the writing loop fast.
-- Avoid unnecessary dependencies.
+- Keep the writing loop fast and distraction-free.
 - Prefer accessible, predictable UI patterns.
 - Keep Markdown behavior explicit and testable.
 - Do not introduce server storage without a clear privacy model.
+- Run `pnpm lint && pnpm build` before submitting.
 
-Before submitting changes:
-
-```bash
-pnpm lint
-pnpm build
-```
+---
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+MIT — see [LICENSE](./LICENSE) for details.

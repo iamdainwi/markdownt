@@ -1,13 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
 import { ToolbarButton } from "./ToolbarButton";
 
 export function ThemeToggle() {
+  const [mounted, setMounted] = useState(false);
   const { setTheme, resolvedTheme } = useTheme();
 
-  const isDark = resolvedTheme === "dark";
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // During SSR, force a stable render (light mode default) to prevent hydration mismatch
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
     <ToolbarButton

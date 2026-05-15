@@ -48,23 +48,59 @@ export function AiGenerateDialog() {
   const [documentType, setDocumentType] = useState<DocumentType>("Project Report");
   const [topic, setTopic] = useState("");
   const [outline, setOutline] = useState("");
+  const [templateFile, setTemplateFile] = useState<File | null>(null);
+  const [isParsing, setIsParsing] = useState(false);
 
-  const isGenerating = aiState === "generating";
+  const isGenerating = aiState === "generating" || isParsing;
 
   const handleGenerate = async () => {
     if (!topic.trim()) return;
+    
+    let parsedTemplate = "";
+    
+    if (templateFile) {
+      setIsParsing(true);
+      setAiError(null);
+      try {
+        const formData = new FormData();
+        formData.append("file", templateFile);
+        
+        const res = await fetch("/api/parse-template", {
+          method: "POST",
+          body: formData,
+        });
+        
+        const data = await res.json();
+        
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to parse template");
+        }
+        
+        parsedTemplate = data.text;
+      } catch (err) {
+        setAiError(err instanceof Error ? err.message : "Failed to parse template");
+        setIsParsing(false);
+        return; // Stop generation
+      }
+      setIsParsing(false);
+    }
+
     setOpen(false);
     await generateDocument({
       documentType,
       topic: topic.trim(),
       outline: outline.trim() || undefined,
+      templateText: parsedTemplate || undefined,
     });
   };
 
   const handleOpenChange = (next: boolean) => {
     if (isGenerating) return; // block closing while streaming
     setOpen(next);
-    if (!next) setAiError(null);
+    if (!next) {
+      setAiError(null);
+      setTemplateFile(null);
+    }
   };
 
   return (
@@ -142,8 +178,23 @@ export function AiGenerateDialog() {
               placeholder={`e.g.\n1. Introduction\n2. Theory\n3. Apparatus\n4. Procedure\n5. Observations\n6. Results & Discussion\n7. Conclusion`}
               value={outline}
               onChange={(e) => setOutline(e.target.value)}
-              rows={6}
+              rows={4}
               className="resize-none font-mono text-sm"
+            />
+          </div>
+
+          {/* Template */}
+          <div className="grid gap-1.5">
+            <Label htmlFor="template">
+              Reference format{" "}
+              <span className="text-muted-foreground text-xs">(DOCX/PDF)</span>
+            </Label>
+            <Input
+              id="template"
+              type="file"
+              accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(e) => setTemplateFile(e.target.files?.[0] || null)}
+              className="text-xs file:text-xs file:font-medium"
             />
           </div>
 
@@ -164,7 +215,7 @@ export function AiGenerateDialog() {
             className="gap-2"
           >
             <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={2} />
-            Generate
+            {isParsing ? "Parsing template..." : "Generate"}
           </Button>
         </DialogFooter>
       </DialogContent>
