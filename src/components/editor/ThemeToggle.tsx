@@ -10,7 +10,8 @@ export function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
 
   useEffect(() => {
-    setMounted(true);
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // During SSR, force a stable render (light mode default) to prevent hydration mismatch
