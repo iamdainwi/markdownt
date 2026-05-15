@@ -10,7 +10,7 @@ export function Footer() {
           Markdownt
         </div>
         <p className="text-sm text-muted-foreground">
-          Built for technical writers. Local-first privacy.
+          Built for technical writers and Researchers.
         </p>
       </div>
     </footer>
