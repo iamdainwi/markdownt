@@ -1,144 +1,64 @@
 # Markdownt
 
-A fast, local-first Markdown editor with a live split-pane preview, AI document generation, Mermaid diagram support, PDF export, and a light/dark theme toggle.
+> A fast, local-first Markdown editor with a live split-pane preview, AI document generation, Mermaid diagram support, PDF export, and a light/dark theme toggle.
 
 Markdownt is built for people who write technical documentation, lab manuals, project reports, READMEs, and long-form Markdown every day. Write on the left, preview on the right. Use the toolbar when Markdown syntax is not top of mind. Let the AI draft the structure and content when you need to move fast.
 
 ---
 
+## Table of Contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Environment Variables](#environment-variables)
+  - [Running Locally](#running-locally)
+- [Usage](#usage)
+  - [Markdown Cheatsheet](#markdown-cheatsheet)
+  - [AI Document Generation](#ai-document-generation)
+- [Project Structure](#project-structure)
+- [Accessibility](#accessibility)
+- [Privacy](#privacy)
+- [Contributing](#contributing)
+- [License](#license)
+- [Disclaimer](#disclaimer)
+
+---
+
 ## Features
 
-### Editor
-- Split-pane layout with a resizable divider
-- Real-time preview with scroll sync
-- Auto-save to `localStorage` — drafts survive page refreshes
-- Tab key inserts two spaces (no focus-jump)
-- Heading anchors with hover `#` links on `h1` – `h6`
+### Editor & Live Preview
+- **Split-Pane Layout:** Resizable divider between editor and real-time preview with scroll synchronization.
+- **Local-First Auto-Save:** Drafts are automatically saved to `localStorage`, ensuring work survives page refreshes.
+- **Enhanced Typing:** Tab key inserts two spaces without focus jumping.
+- **Rich Markdown Support:** Renders GitHub-flavored Markdown (tables, strikethrough, task lists), KaTeX for math ($$ equations $$), and Prism.js for syntax-highlighted code blocks.
+- **Mermaid Diagrams:** Live rendering from ` ```mermaid ` code blocks.
 
-### Toolbar
-| Button | Action |
-|---|---|
-| H2 | Insert a heading prefix |
-| **B** | Wrap selection in bold |
-| *I* | Wrap selection in italic |
-| Link | Insert `[text](url)` |
-| Image | Insert `![alt](url)` |
-| Blockquote | Prefix lines with `> ` |
-| Code | Inline or fenced code |
-| Bullet list | Prefix lines with `- ` |
-| Numbered list | Prefix lines with `1. ` |
-| Task | Prefix lines with `- [ ] ` |
-| Math | Inline `$…$` or block `$$…$$` |
-| Diagram | Insert a Mermaid flowchart template |
-| ✦ AI | Open the AI document generator |
-| Copy MD | Copy raw Markdown to clipboard |
-| Download MD | Save as `.md` file |
-| Download PDF | Print-to-PDF via browser (matches preview exactly) |
-| Clear | Empty the editor |
-| ☀ / ☾ | Toggle light / dark mode |
-
-### Markdown Rendering
-- GitHub-flavored Markdown (tables, strikethrough, task lists)
-- Soft line breaks (`remark-breaks`)
-- Inline and block math via KaTeX
-- Syntax-highlighted fenced code blocks (Prism, line numbers, inline copy button)
-- Mermaid diagrams rendered live from ` ```mermaid ` fences
-- Styled blockquotes, images, and tables
-- Loose heading normalization (`#Title` → `# Title`)
-
-### AI Document Generation
-Powered by [Groq](https://console.groq.com) (`llama-3.3-70b-versatile`). Click the ✦ button and fill in:
-
-- **Document type** — Lab Manual, Project Report, README, Technical Specification, Essay, Research Paper, Meeting Notes, or Custom
-- **Topic / title** — what the document is about
-- **Structure / outline** *(optional)* — list the sections you want
-
-The AI streams tokens directly into the editor. Mermaid diagrams are included automatically for any document type that benefits from flowcharts or architecture diagrams.
-
-### PDF Export
-Click **Download PDF** to open a browser print dialog. The output matches the live preview exactly — same fonts, colors, KaTeX math, and code highlighting.
+### Interactive Toolbar
+A rich toolbar providing quick access to common Markdown actions, including headers, bold/italic, links, images, blockquotes, code fences, lists, math environments, diagram templates, and AI generation. Additional actions include copying raw Markdown, downloading `.md` files, and exporting exactly-matched PDFs.
 
 ### Theming
-Light and dark mode with full CSS variable theming via shadcn. The toggle respects the user's system preference on first load.
+Fully supported Light and Dark modes via CSS variables (shadcn), respecting the user's system preference on first load.
 
 ---
 
-## Technology Stack
+## Architecture
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16 App Router |
-| UI Runtime | React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4, shadcn/ui |
-| State | Zustand 5 (with `persist` middleware) |
-| Theme | `next-themes` |
-| Markdown | `react-markdown`, `remark-gfm`, `remark-breaks`, `rehype-raw`, `rehype-slug` |
-| Math | `remark-math`, `rehype-katex`, KaTeX |
-| Code highlighting | `react-syntax-highlighter` (Prism) |
-| Diagrams | Mermaid 11 (dynamic import, client-only) |
-| Layout | `react-resizable-panels` |
-| Icons | Hugeicons |
-| AI | Groq SDK (`llama-3.3-70b-versatile`) |
-| Quality | ESLint, TypeScript strict, Next.js production build |
+Markdownt is built with a modern web stack optimized for performance, type safety, and maintainability.
 
----
-
-## Repository Structure
-
-```
-src/
-├── app/
-│   ├── api/generate/route.ts   Groq streaming API route
-│   ├── globals.css
-│   ├── layout.tsx              ThemeProvider + TooltipProvider + SEO metadata
-│   ├── page.tsx                Slim orchestrator (~55 lines)
-│   ├── manifest.ts
-│   ├── robots.ts
-│   └── sitemap.ts
-│
-├── components/
-│   ├── ThemeProvider.tsx       next-themes client wrapper
-│   ├── ui/                     shadcn primitives
-│   │   ├── button.tsx
-│   │   ├── badge.tsx
-│   │   ├── dialog.tsx
-│   │   ├── input.tsx
-│   │   ├── label.tsx
-│   │   ├── resizable.tsx
-│   │   ├── select.tsx
-│   │   ├── textarea.tsx
-│   │   └── tooltip.tsx
-│   └── editor/
-│       ├── AiGenerateDialog.tsx
-│       ├── CopyCodeButton.tsx
-│       ├── EditorPane.tsx
-│       ├── EditorToolbar.tsx
-│       ├── MermaidBlock.tsx
-│       ├── PreviewPane.tsx
-│       ├── StatusBar.tsx
-│       ├── ThemeToggle.tsx
-│       ├── ToolbarButton.tsx
-│       └── markdown/
-│           ├── Heading.tsx
-│           └── mdComponents.tsx
-│
-├── hooks/
-│   ├── useEditorActions.ts     All 12 format callbacks + clipboard/download
-│   └── useScrollSync.ts        Editor ↔ preview scroll sync
-│
-├── lib/
-│   ├── markdown.ts             STORAGE_KEY, DEFAULT_MD, normalizeLooseHeadings
-│   ├── pdf.ts                  printPreview() — browser print-to-PDF
-│   └── utils.ts
-│
-├── store/
-│   └── editor.ts               Zustand store (markdown, AI state, persistence)
-│
-└── types/
-    ├── editor.ts               EditorStats, AiState, DocumentType, etc.
-    └── react-syntax-highlighter.d.ts
-```
+| Component             | Technology |
+| --------------------- | ---------- |
+| **Framework**         | [Next.js 16](https://nextjs.org/) (App Router) |
+| **UI Runtime**        | [React 19](https://react.dev/) |
+| **Language**          | TypeScript |
+| **Styling**           | [Tailwind CSS 4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/) |
+| **State Management**  | [Zustand 5](https://github.com/pmndrs/zustand) (with `persist` middleware) |
+| **Markdown Parsing**  | `react-markdown`, `remark-gfm`, `rehype-raw`, `rehype-katex` |
+| **Code Highlighting** | `react-syntax-highlighter` (Prism) |
+| **Diagrams**          | [Mermaid 11](https://mermaid.js.org/) (Client-only dynamic import) |
+| **AI Integration**    | [Groq SDK](https://console.groq.com/docs/quickstart) (`llama-3.3-70b-versatile`) |
 
 ---
 
@@ -146,62 +66,66 @@ src/
 
 ### Prerequisites
 
-- Node.js 20 or newer
-- pnpm 10 or newer
+Ensure you have the following installed:
+- Node.js (v20 or newer)
+- pnpm (v10 or newer)
 
-### Install
+### Installation
+
+Clone the repository and install dependencies:
 
 ```bash
+git clone https://github.com/your-org/markdownt.git
+cd markdownt
 pnpm install
 ```
 
 ### Environment Variables
 
-Copy the example below into `.env.local`:
+Copy the example configuration to create your local environment file:
 
 ```bash
-# Required for AI document generation — get a free key at https://console.groq.com
+cp .env.local.example .env.local
+```
+
+Populate `.env.local` with your configuration:
+```env
+# Required for AI document generation (Get a free key at https://console.groq.com)
 GROQ_API_KEY=your_groq_api_key_here
 
 # Required for production SEO (canonical URLs, sitemap, Open Graph)
 NEXT_PUBLIC_SITE_URL=https://markdownt.vercel.app
 ```
+*Note: `GROQ_API_KEY` is strictly used server-side and is never exposed to the browser. The application will function gracefully without it (AI features will return 503).*
 
-> **Note:** `GROQ_API_KEY` is only read server-side and is never exposed to the browser. The rest of the app works without it — the AI generate button will return a `503` if the key is missing.
+### Running Locally
 
-### Run Locally
+Start the local development server:
 
 ```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Navigate to `http://localhost:3000` in your web browser.
 
 ---
 
-## Available Scripts
+## Usage
 
-| Command | Purpose |
-|---|---|
-| `pnpm dev` | Start the local development server |
-| `pnpm build` | Production build + TypeScript check |
-| `pnpm start` | Start the production server |
-| `pnpm lint` | Run ESLint |
+### Markdown Cheatsheet
 
----
+Markdownt supports extended Markdown syntax. Here are a few examples:
 
-## Markdown Cheatsheet
-
-````md
+````markdown
 # Heading 1
 ## Heading 2
 
 **bold** and *italic*
 
-- [x] Done
-- [ ] To do
+- [x] Completed task
+- [ ] Pending task
 
-> Blockquote
+> Blockquote text
 
 Inline math: $E = mc^2$
 
@@ -209,8 +133,8 @@ $$
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $$
 
-| Column A | Column B |
-|---|---|
+| Header A | Header B |
+| -------- | -------- |
 | Cell 1   | Cell 2   |
 
 ```python
@@ -220,100 +144,83 @@ def hello(name: str) -> str:
 
 ```mermaid
 flowchart TD
-    A[Write] --> B{Review}
-    B -->|Good| C[Publish]
-    B -->|Revise| A
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Success]
+    B -->|No| D[Retry]
 ```
 ````
 
----
+### AI Document Generation
 
-## SEO
+Powered by Groq's `llama-3.3-70b-versatile` model. Click the **✦ AI** button in the toolbar and configure:
+1. **Document Type:** (e.g., Lab Manual, Project Report, Technical Specification).
+2. **Topic:** The subject matter of your document.
+3. **Structure (Optional):** Specific sections to include.
 
-Implemented via the Next.js App Router metadata API:
-
-| Asset | Route |
-|---|---|
-| Metadata + Open Graph + Twitter | `src/app/layout.tsx` |
-| Web manifest | `/manifest.webmanifest` |
-| robots.txt | `/robots.txt` |
-| sitemap.xml | `/sitemap.xml` |
-
-Set `NEXT_PUBLIC_SITE_URL` in production for correct canonical URLs and sitemap references.
+The generated content streams directly into the editor. Mermaid diagrams are automatically integrated when appropriate.
 
 ---
 
-## Privacy
+## Project Structure
 
-Markdownt is local-first:
-
-- Draft content lives in browser `localStorage` only.
-- No document content is sent to any server (AI prompts are the only network calls, and only when you explicitly click **Generate**).
-- No account, authentication, or database is required.
-
-> Clearing browser storage will remove saved drafts.
+```text
+markdownt/
+├── src/
+│   ├── app/                  # Next.js App Router pages, API routes, layout, SEO metadata
+│   ├── components/           # UI components (shadcn primitives, editor components)
+│   ├── hooks/                # Custom React hooks (e.g., scroll sync, editor actions)
+│   ├── lib/                  # Utility functions (markdown parsers, PDF export)
+│   ├── store/                # Zustand global state management
+│   └── types/                # TypeScript type definitions
+├── public/                   # Static assets
+└── package.json              # Project metadata and dependencies
+```
 
 ---
 
 ## Accessibility
 
-- All toolbar buttons have `aria-label` and visible tooltips.
-- Editor preserves focus after every toolbar action.
-- Tab key inserts two spaces without jumping focus.
-- Resizable panels adapt to any screen width.
-- Heading anchors support in-document navigation and deep linking.
+Markdownt is designed with accessibility in mind:
+- Comprehensive `aria-label` tags and visible tooltips on all interactive elements.
+- Predictable focus management (focus remains in the editor after toolbar actions).
+- Accessible keyboard shortcuts (e.g., Tab key inserts spaces).
+- Responsive UI that adapts to diverse screen sizes and input methods.
+- Anchor links on headings for deep linking and document navigation.
 
 ---
 
-## Quality Gates
+## Privacy
 
-Run before every PR or deployment:
+**Markdownt is a local-first application:**
+- Draft content is stored strictly within your browser's `localStorage`.
+- No user content is transmitted to external servers, with the sole exception of AI prompts (which only occur upon explicit user interaction).
+- No user accounts, authentication, or central databases are utilized.
 
-```bash
-pnpm lint    # zero errors
-pnpm build   # zero TypeScript errors, clean production bundle
-```
-
----
-
-## Deployment
-
-Deploy to any platform that supports Next.js (Vercel, Railway, Fly.io, etc.).
-
-Production checklist:
-
-1. Set `NEXT_PUBLIC_SITE_URL` to your public domain.
-2. Set `GROQ_API_KEY` if AI generation is needed.
-3. Run `pnpm build` and confirm it passes.
-4. Verify `/robots.txt`, `/sitemap.xml`, and `/manifest.webmanifest` resolve.
-5. Test AI generation and PDF export in the deployed environment.
-
----
-
-## Roadmap
-
-- [ ] Keyboard shortcuts for all toolbar actions
-- [ ] Command palette (`⌘K`)
-- [ ] Multiple open documents / tabs
-- [ ] Search within document
-- [ ] Document history / version snapshots
-- [ ] Custom syntax highlight themes
-- [ ] Cloud sync (optional layer, privacy-preserving)
+*Warning: Clearing your browser's site data will permanently remove unsaved local drafts.*
 
 ---
 
 ## Contributing
 
-Contributions should preserve the core values:
-
-- Keep the writing loop fast and distraction-free.
-- Prefer accessible, predictable UI patterns.
-- Keep Markdown behavior explicit and testable.
-- Do not introduce server storage without a clear privacy model.
-- Run `pnpm lint && pnpm build` before submitting.
+We welcome contributions! Please adhere to the following guidelines:
+1. Maintain the fast, distraction-free writing experience.
+2. Utilize accessible and predictable UI patterns.
+3. Ensure Markdown parsing behavior remains explicit and thoroughly testable.
+4. Avoid introducing server-side storage requirements; maintain the privacy-first model.
+5. Run quality checks before submitting a Pull Request:
+   ```bash
+   pnpm lint
+   pnpm build
+   ```
 
 ---
 
 ## License
 
-MIT — see [LICENSE](./LICENSE) for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Disclaimer
+
+This is not an officially supported Google product.

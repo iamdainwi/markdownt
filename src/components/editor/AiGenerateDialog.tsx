@@ -45,7 +45,8 @@ export function AiGenerateDialog() {
   const setAiError = useEditorStore((s) => s.setAiError);
 
   const [open, setOpen] = useState(false);
-  const [documentType, setDocumentType] = useState<DocumentType>("Project Report");
+  const [documentType, setDocumentType] =
+    useState<DocumentType>("Project Report");
   const [topic, setTopic] = useState("");
   const [outline, setOutline] = useState("");
   const [templateFile, setTemplateFile] = useState<File | null>(null);
@@ -55,30 +56,32 @@ export function AiGenerateDialog() {
 
   const handleGenerate = async () => {
     if (!topic.trim()) return;
-    
+
     let parsedTemplate = "";
-    
+
     if (templateFile) {
       setIsParsing(true);
       setAiError(null);
       try {
         const formData = new FormData();
         formData.append("file", templateFile);
-        
+
         const res = await fetch("/api/parse-template", {
           method: "POST",
           body: formData,
         });
-        
+
         const data = await res.json();
-        
+
         if (!res.ok) {
           throw new Error(data.error || "Failed to parse template");
         }
-        
+
         parsedTemplate = data.text;
       } catch (err) {
-        setAiError(err instanceof Error ? err.message : "Failed to parse template");
+        setAiError(
+          err instanceof Error ? err.message : "Failed to parse template",
+        );
         setIsParsing(false);
         return; // Stop generation
       }
@@ -121,8 +124,8 @@ export function AiGenerateDialog() {
             Generate document with AI
           </DialogTitle>
           <DialogDescription>
-            Describe what you want and the AI will generate a complete, well-structured
-            Markdown document for you.
+            Describe what you want and the AI will generate a complete,
+            well-structured Markdown document for you.
           </DialogDescription>
         </DialogHeader>
 
@@ -150,10 +153,9 @@ export function AiGenerateDialog() {
           {/* Topic */}
           <div className="grid gap-1.5">
             <Label htmlFor="topic">
-              Topic / title{" "}
-              <span className="text-destructive">*</span>
+              Topic / title <span className="text-destructive">*</span>
             </Label>
-            <Input
+            <Textarea
               id="topic"
               placeholder="e.g. Physics Lab Manual for Optics Experiments"
               value={topic}
@@ -164,11 +166,13 @@ export function AiGenerateDialog() {
                   handleGenerate();
                 }
               }}
+              className="text-sm"
+              rows={4}
             />
           </div>
 
           {/* Outline */}
-          <div className="grid gap-1.5">
+          {/* <div className="grid gap-1.5">
             <Label htmlFor="outline">
               Structure / outline{" "}
               <span className="text-muted-foreground text-xs">(optional)</span>
@@ -181,7 +185,7 @@ export function AiGenerateDialog() {
               rows={4}
               className="resize-none font-mono text-sm"
             />
-          </div>
+          </div> */}
 
           {/* Template */}
           <div className="grid gap-1.5">
